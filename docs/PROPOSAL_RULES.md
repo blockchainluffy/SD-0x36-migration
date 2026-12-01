@@ -498,7 +498,12 @@ was reset after the cooldown.
 3. Whitelisted members and other regular proposers know about the new rule: one proposal
    per address every 24 hours, and a vetoed or cancelled proposal still counts.
 4. The Security Council follows
-   [`SECURITY_COUNCIL_RATE_LIMIT.md`](SECURITY_COUNCIL_RATE_LIMIT.md).
+   [`SECURITY_COUNCIL_RATE_LIMIT.md`](SECURITY_COUNCIL_RATE_LIMIT.md). Every signer
+   checks all 12 fields of `updateSettings`, not only the changed ones. The transaction
+   the website builds is fully predictable: its keccak256 must be
+   `0x89704c2e8738fe153f6e95bf605dee3dc66e90e1d5eb0356ff77dfea3699dcfc`. Replayed with
+   `SETTINGS_CALLDATA`, that exact transaction passes all 66 simulation checks
+   (30 November 2026).
 
 ## After it executes
 

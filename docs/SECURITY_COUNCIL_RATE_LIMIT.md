@@ -66,12 +66,17 @@ testnet.snapshot.box on 18 November 2026.
 
    *Check that the threshold has 26 digits: 5 followed by 25 zeros.*
 
-6. Under **Included strategies**, the list is empty. Scroll down to **Available** and
-   click **ERC-20 Votes (EIP-5805)**. Do not pick **ERC-20 Votes Comp (EIP-5805)**.
+6. Under **Included strategies**, the list is empty. Add the two strategies in this
+   order: **ERC-20 Votes first, then Whitelist**. The order is part of the transaction
+   that the other signers check, so a different order fails their check.
+
+   Scroll down to **Available** and click **ERC-20 Votes (EIP-5805)**. Do not pick
+   **ERC-20 Votes Comp (EIP-5805)**.
 
    ![Available strategies](images/rate-limit-step6-strategies.png)
 
-   Fill in the fields, then click **Confirm**:
+   Fill in the fields exactly as below, including upper and lower case, then click
+   **Confirm**:
 
    | Field | Value |
    |---|---|
@@ -84,8 +89,9 @@ testnet.snapshot.box on 18 November 2026.
    *The token address field is cut off on screen. Check that it starts with `0xe485E2f1`
    and ends with `C83Fd7`.*
 
-7. Under **Available**, click **Whitelist**. Paste the text below into **Whitelist**,
-   set **Symbol** to `SHU`, then click **Confirm**.
+7. Under **Available**, click **Whitelist**. Paste the text below into **Whitelist**
+   exactly as it is, set **Symbol** to `SHU`, then click **Confirm**. Copy the text
+   instead of typing it: the upper and lower case of each address is part of the check.
 
    ```
    0xffFA76e332cA7afaae3931cb5d513B7fd681C4CF:50000000000000000000000000
@@ -108,35 +114,114 @@ testnet.snapshot.box on 18 November 2026.
    - **Voting power with cooldown (50000000000000000000000000, max. 1, 1d cooldown)**.
      The page may cut this text off after "max.". The Safe check below confirms the
      full values.
-   - **ERC-20 Votes (EIP-5805)** with `0xe485…3Fd7` and `18`
-   - **Whitelist (9 addresses)**
+   - **ERC-20 Votes (EIP-5805)** with `0xe485…3Fd7` and `18`, listed first
+   - **Whitelist (9 addresses)**, listed second
 
    ![Ready to save](images/rate-limit-step8-save.png)
 
-   *In this screenshot the whitelist was added before ERC-20 Votes, so it is listed
-   first. If you follow the order of this guide, ERC-20 Votes is listed first. Both
-   orders work.*
+   *ERC-20 Votes must be listed above Whitelist. If the order is different, click
+   **Reset** and start again from step 4.*
 
    Click **Save**. If something looks wrong, click **Reset** and start again from step 4.
    The page waits a few seconds while it builds the whitelist and uploads the metadata.
-9. In the Safe, check the transaction (see below), sign it and tell the other signers.
+9. In the Safe, do the full check in "Check before signing" below, then sign it and
+   tell the other signers.
 
 ## Other signers
 
-Open the Safe, go to **Transactions** and then **Queue**. Check the transaction and sign
-it. The 5th signer clicks **Execute**.
+Open the Safe, go to **Transactions** and then **Queue**. Do the full check below, then
+sign. The 5th signer does the same check again before clicking **Execute**.
 
 ## Check before signing
 
-- **To:** `0x594EB60b35C4E91A06a5df988e0504f7463cB769`
-- **Value:** 0
-- **Method:** `updateSettings`
-- **Proposal validation strategy address:** `0x358e4Ba219CC1e1c7084A14c3a504772acfc40b1`
-- **Its params contain all of these values:**
-  - `15180` (the cooldown, 86400 seconds, in hex)
-  - `295be96e64066972000000` (50M in hex)
-  - `2c8631584474e750cedf2fb6a904f2e84777aefe` (the ERC-20 Votes strategy)
-  - `e485e2f1bab389c08721b291f6b59780fec83fd7` (the SHU token)
-  - `34f0afff5a739bbf3e285615f50e40ddaaf2a829` (the whitelist strategy)
-  - `4a4e8bc114ebb3175a1a343b5886de63340c4991cbeed4a56d3462e7d60b6869` (the whitelist)
-- **The proposal validation strategy metadata URI** starts with `ipfs://` and is not empty.
+**Every signer checks every field, including the first signer.** Checking only the
+fields we want to change is not enough. The transaction could also change other settings
+next to the legitimate ones.
+
+Every value in this transaction is known in advance. Open the transaction in the Safe
+and compare its transaction data with the values below. If the first signer follows the
+steps above exactly, they match exactly. **If any value differs, do not sign** (see
+"If a check fails").
+
+### 1. The call
+
+| | Expected |
+|---|---|
+| To | `0x594EB60b35C4E91A06a5df988e0504f7463cB769` (the space) |
+| Value | `0` |
+| Method | `updateSettings` |
+| Operation | Call (not delegatecall) |
+
+### 2. Every field of `updateSettings`
+
+The method takes one input with 12 fields, in this order:
+
+| # | Field | Expected value | Meaning |
+|---|---|---|---|
+| 1 | `minVotingDuration` | `4073564593` | no change |
+| 2 | `maxVotingDuration` | `4073564593` | no change |
+| 3 | `votingDelay` | `4073564593` | no change |
+| 4 | `metadataURI` | `ipfs://bafkreiaxytl64q7ohgzc4ycp7ecvc2gzjkf6y24tfasdz4jqrre7uuxqn4` | the space's current profile, re-uploaded unchanged |
+| 5 | `daoURI` | `No update` | no change |
+| 6 | `proposalValidationStrategy` | address `0x358e4Ba219CC1e1c7084A14c3a504772acfc40b1` and the params below | the new rules |
+| 7 | `proposalValidationStrategyMetadataURI` | `ipfs://bafkreiceafgizztgqrpz6zwygdbz4hfaqw7xsb5ljll7tgucf4jjfaxium` | the current strategy details, re-uploaded unchanged |
+| 8 | `authenticatorsToAdd` | `[]` (empty) | no change |
+| 9 | `authenticatorsToRemove` | `[]` (empty) | no change |
+| 10 | `votingStrategiesToAdd` | `[]` (empty) | no change |
+| 11 | `votingStrategyMetadataURIsToAdd` | `[]` (empty) | no change |
+| 12 | `votingStrategiesToRemove` | `[]` (empty) | no change |
+
+`4073564593` and `No update` are the values the space contract reads as "leave this
+setting as it is".
+
+Fields 4 and 7 are links to files that snapshot.box uploads when you click **Save**. It
+builds the same files every time, so with the steps above both links are exactly the
+links the space uses today. A different link means a different file, for example a
+changed space profile or whitelist.
+
+The params of field 6, split into lines of 64 characters, must be exactly:
+
+```
+0000000000000000000000000000000000000000000000000000000000015180   cooldown: 86400 seconds (24 hours)
+0000000000000000000000000000000000000000000000000000000000000001   max. proposals: 1
+000000000000000000000000000000000000000000295be96e64066972000000   threshold: 50M SHU
+0000000000000000000000000000000000000000000000000000000000000080
+0000000000000000000000000000000000000000000000000000000000000002   2 strategies
+0000000000000000000000000000000000000000000000000000000000000040
+00000000000000000000000000000000000000000000000000000000000000c0
+0000000000000000000000002c8631584474e750cedf2fb6a904f2e84777aefe   strategy 1: ERC-20 Votes
+0000000000000000000000000000000000000000000000000000000000000040
+0000000000000000000000000000000000000000000000000000000000000014
+e485e2f1bab389c08721b291f6b59780fec83fd7000000000000000000000000   its token: SHU
+00000000000000000000000034f0afff5a739bbf3e285615f50e40ddaaf2a829   strategy 2: Whitelist
+0000000000000000000000000000000000000000000000000000000000000040
+0000000000000000000000000000000000000000000000000000000000000020
+4a4e8bc114ebb3175a1a343b5886de63340c4991cbeed4a56d3462e7d60b6869   its list: the 9 members at 50M
+```
+
+The Safe shows the params as one long string starting with `0x`. Remove the `0x` and
+compare it 64 characters at a time with the lines above. The text after each line is an
+explanation, not part of the value.
+
+### If a check fails
+
+1. **Do not sign.** If you already started signing, reject the signature request in
+   your wallet.
+2. Post in the Council channel which field differs and what you see.
+3. The first signer redoes steps 4 to 8 on snapshot.box, which queues a new transaction
+   with the **same nonce** in the Safe.
+4. Everyone checks the new transaction from the start and signs only that one.
+
+The wrong transaction never needs to be rejected separately. The Safe executes only one
+transaction per nonce, so once the new one is executed, the wrong one can never run.
+
+The expected values are valid as long as nobody changes the space's profile or proposal
+settings before this transaction is executed. If someone does, the links in fields 4
+and 7 change, and this guide must be updated first.
+
+## After execution
+
+Open the space settings again. **Proposal** must show **Voting power with cooldown
+(50000000000000000000000000, max. 1, 1d cooldown)**, **ERC-20 Votes (EIP-5805)** and
+**Whitelist (9 addresses)**. Ask one whitelisted member to create a proposal, to confirm
+that proposing still works.
