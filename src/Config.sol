@@ -123,6 +123,23 @@ library Cfg {
         ];
     }
 
+    /// @notice The whitelist the rate-limit change installs. Same as whitelistedProposers()
+    ///         (the live members) except member 6, which moves from
+    ///         0x057928bc52bD08e4D7cE24bF47E01cE99E074048 to a Safe at 0x2222…cDA0.
+    function newWhitelistedProposers() internal pure returns (address[9] memory) {
+        return [
+            0xffFA76e332cA7afaae3931cb5d513B7fd681C4CF,
+            0xe52C39327FF7576bAEc3DBFeF0787bd62dB6d726,
+            0xDffDb9BeeA2aB3151BcBcf37a01EE8726F22ed94,
+            0x61C2dAE896f93e5f0f10425914CE7868eE8A0e44,
+            0x06c2c4dB3776D500636DE63e4F109386dCBa6Ae2,
+            0x1F3D3A7A9c548bE39539b39D7400302753E20591,
+            0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0,
+            0x302a65C78da31B9ec333c62B90d35D2e70fb3f4E,
+            0x0f853a4c50763e0553Ac44E2546C0178B417c0Ba
+        ];
+    }
+
     // ---------------------------------------------------------------------
     // The live Snapshot X deployment on mainnet
     // ---------------------------------------------------------------------

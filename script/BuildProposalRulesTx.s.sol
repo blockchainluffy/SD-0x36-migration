@@ -71,7 +71,7 @@ contract BuildProposalRulesTx is ProposalRulesBase {
         _ok("  threshold (wei):", R.threshold);
         _ok("  allowed[0] OZ Votes over SHU:", Cfg.OZ_VOTES_VOTING_STRATEGY);
         _ok("  allowed[1] Merkle whitelist:", Cfg.MERKLE_WHITELIST_VOTING_STRATEGY);
-        console.log("     new whitelist root:", vm.toString(_rootAt(R.whitelistVp)));
+        console.log("     new whitelist root:", vm.toString(_rootAt(Cfg.newWhitelistedProposers(), R.whitelistVp)));
         _ok("  whitelist deemed power each (wei):", uint256(R.whitelistVp));
         _ok("validation metadata URI:", bytes(R.metadataURI).length > 0 ? R.metadataURI : "(empty)");
         if (bytes(R.metadataURI).length == 0) {
@@ -104,7 +104,7 @@ contract BuildProposalRulesTx is ProposalRulesBase {
     }
 
     function _m(uint256 i) internal pure returns (address) {
-        return Cfg.whitelistedProposers()[i];
+        return Cfg.newWhitelistedProposers()[i];
     }
 
     // =====================================================================
@@ -145,7 +145,7 @@ contract BuildProposalRulesTx is ProposalRulesBase {
 
     /// @dev Same shape as the live whitelist tree snapshot.box pinned at space creation.
     function _treeJson() internal view returns (string memory out) {
-        address[9] memory a = Cfg.whitelistedProposers();
+        address[9] memory a = Cfg.newWhitelistedProposers();
         out = '{"tree":[';
         for (uint256 i; i < a.length; i++) {
             out = string.concat(

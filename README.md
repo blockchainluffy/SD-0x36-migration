@@ -294,13 +294,14 @@ All of it runs on a throwaway fork and leaves governance parameters as it found 
 ## New proposal rules: 50M SHU threshold, one proposal per 24h
 
 ```bash
-./sim.sh proposal-rules       # simulate on the live space (66 checks)
+./sim.sh proposal-rules       # simulate on the live space (68 checks)
 ./sim.sh proposal-rules-tx    # build the Security Council updateSettings transaction
 ```
 
 Raises the proposal threshold to 50M SHU, raises the nine whitelisted proposers' deemed
 power to 50M so they keep their role, and limits each address to one proposal per 24
-hours. The 50M changes are already live on mainnet; only the 24 hour limit is left.
+hours. The 50M changes are already live on mainnet; only the 24 hour limit is left. The
+same transaction replaces whitelist member 6 with the Safe `0x2222…cDA0`.
 `RATE_LIMIT=0` gives the 50M-only version. See
 [`docs/PROPOSAL_RULES.md`](./docs/PROPOSAL_RULES.md) for the details and the testnet
 rehearsal, and [`docs/SECURITY_COUNCIL_RATE_LIMIT.md`](./docs/SECURITY_COUNCIL_RATE_LIMIT.md)

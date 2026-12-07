@@ -90,7 +90,7 @@ contract ProposalRules is ProposalRulesBase {
         check(
             "whitelist root = nine members at 50M",
             abi.decode(allowed[1].params, (bytes32)),
-            _rootAt(Cfg.NEW_WHITELIST_VP)
+            _rootAt(Cfg.whitelistedProposers(), Cfg.NEW_WHITELIST_VP)
         );
 
         _section("the rate-limited validation contract (sx-evm deployment)");
@@ -105,7 +105,8 @@ contract ProposalRules is ProposalRulesBase {
         checkTrue(
             "50M SHU holder can propose again at once (no limit today)", _tryPropose(holder50, _viaShu(), "today: x")
         );
-        IndexedStrategy[] memory member7 = _viaWhitelistAt(7, Cfg.NEW_WHITELIST_VP, _member(7));
+        IndexedStrategy[] memory member7 =
+            _viaWhitelistAt(Cfg.whitelistedProposers(), 7, Cfg.NEW_WHITELIST_VP, _member(7));
         checkTrue("member 7 with the 50M proof can propose", _tryPropose(_member(7), member7, "today"));
         checkTrue("member 7 can propose again at once (no limit today)", _tryPropose(_member(7), member7, "x"));
         checkRejected("member 7 with the old 10M proof is rejected", _member(7), _viaOldWhitelist(7), INVALID_PROOF);
@@ -184,9 +185,9 @@ contract ProposalRules is ProposalRulesBase {
         check("allowed[0] still OZ Votes", allowed[0].addr, Cfg.OZ_VOTES_VOTING_STRATEGY);
         check("allowed[1] still the Merkle whitelist", allowed[1].addr, Cfg.MERKLE_WHITELIST_VOTING_STRATEGY);
         check(
-            "whitelist root = nine members at the new power",
+            "whitelist root = nine new members at the new power",
             abi.decode(allowed[1].params, (bytes32)),
-            _rootAt(R.whitelistVp)
+            _rootAt(Cfg.newWhitelistedProposers(), R.whitelistVp)
         );
     }
 
@@ -250,8 +251,19 @@ contract ProposalRules is ProposalRulesBase {
             );
         }
 
+        _section("member 6 was replaced");
+        address[9] memory oldMembers = Cfg.whitelistedProposers();
+        check("member 6 is the new address", _member(6), 0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0);
+        checkRejected(
+            "the old member 6 is rejected",
+            oldMembers[6],
+            _viaWhitelistAt(oldMembers, 6, R.whitelistVp, oldMembers[6]),
+            INVALID_PROOF
+        );
+
         _section("membership cannot be borrowed");
-        IndexedStrategy[] memory impostor = _viaWhitelistAt(3, R.whitelistVp, Cfg.SIM_PAYEE);
+        IndexedStrategy[] memory impostor =
+            _viaWhitelistAt(Cfg.newWhitelistedProposers(), 3, R.whitelistVp, Cfg.SIM_PAYEE);
         checkRejected("impostor claiming member 3's slot is rejected", Cfg.SIM_PAYEE, impostor, INVALID_PROOF);
         checkRejected(
             "impostor sending member 3's real proof is rejected", Cfg.SIM_PAYEE, _viaNewWhitelist(3), INVALID_MEMBER
@@ -324,7 +336,8 @@ contract ProposalRules is ProposalRulesBase {
         check("payee received 1 SHU", shu.balanceOf(Cfg.SIM_PAYEE) - payeeBefore, 1e18);
     }
 
+    /// @dev Members after the change. Member 7 is the same before it (baseline).
     function _member(uint256 i) internal pure returns (address) {
-        return Cfg.whitelistedProposers()[i];
+        return Cfg.newWhitelistedProposers()[i];
     }
 }
