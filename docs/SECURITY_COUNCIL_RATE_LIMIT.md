@@ -13,26 +13,27 @@ one transaction:
 | Max. proposals | none | `1` |
 | Cooldown | none | 1 day (24 hours) |
 | ERC-20 Votes strategy (SHU) | included | included, unchanged |
-| Whitelist (9 addresses at 50M) | included | included, **one member replaced** (see below) |
+| Whitelist (at 50M each) | included, 9 addresses | included, **8 addresses**: one replaced, one removed (see below) |
 
 After the change, each address can create **one proposal every 24 hours**, counted from
-its last proposal. This applies to everyone, including the nine whitelisted members:
+its last proposal. This applies to everyone, including the whitelisted members:
 
 - A proposal that is vetoed or cancelled still counts. Its author must wait 24 hours.
 - Editing a proposal before voting starts does not count.
 - One author's proposal does not block anyone else.
 - Everyone starts fresh when the change is executed.
 
-The same transaction also replaces one whitelisted member. All other members stay:
+The same transaction also changes the whitelist from 9 to 8 members. The other seven
+members stay:
 
-| | Address |
-|---|---|
-| Removed | `0x057928bc52bD08e4D7cE24bF47E01cE99E074048` |
-| Added | `0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0` (a Safe) |
+| Change | Old address | New address |
+|---|---|---|
+| Replaced | `0x057928bc52bD08e4D7cE24bF47E01cE99E074048` | `0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0` (a Safe) |
+| Removed | `0xDffDb9BeeA2aB3151BcBcf37a01EE8726F22ed94` | none |
 
 **You must add both strategies again.** The page cannot change the validation type in
 place. When you remove the current validation, its two strategies are removed with it.
-If you leave out the whitelist, the nine whitelisted members can no longer propose. If
+If you leave out the whitelist, the whitelisted members can no longer propose. If
 you leave out ERC-20 Votes, SHU holders can no longer propose.
 
 The new validation contract is an official Snapshot X deployment
@@ -103,7 +104,6 @@ testnet.snapshot.box on 18 November 2026.
    ```
    0xffFA76e332cA7afaae3931cb5d513B7fd681C4CF:50000000000000000000000000
    0xe52C39327FF7576bAEc3DBFeF0787bd62dB6d726:50000000000000000000000000
-   0xDffDb9BeeA2aB3151BcBcf37a01EE8726F22ed94:50000000000000000000000000
    0x61C2dAE896f93e5f0f10425914CE7868eE8A0e44:50000000000000000000000000
    0x06c2c4dB3776D500636DE63e4F109386dCBa6Ae2:50000000000000000000000000
    0x1F3D3A7A9c548bE39539b39D7400302753E20591:50000000000000000000000000
@@ -114,7 +114,7 @@ testnet.snapshot.box on 18 November 2026.
 
    ![Whitelist settings](images/rate-limit-step7-whitelist.png)
 
-   *The field shows only the first two lines. Scroll inside it to check all nine.*
+   *The field shows only the first two lines. Scroll inside it to check all eight.*
 
 8. The page should now show:
 
@@ -122,7 +122,7 @@ testnet.snapshot.box on 18 November 2026.
      The page may cut this text off after "max.". The Safe check below confirms the
      full values.
    - **ERC-20 Votes (EIP-5805)** with `0xe485…3Fd7` and `18`, listed first
-   - **Whitelist (9 addresses)**, listed second
+   - **Whitelist (8 addresses)**, listed second
 
    ![Ready to save](images/rate-limit-step8-save.png)
 
@@ -171,7 +171,7 @@ The method takes one input with 12 fields, in this order:
 | 4 | `metadataURI` | `ipfs://bafkreiaxytl64q7ohgzc4ycp7ecvc2gzjkf6y24tfasdz4jqrre7uuxqn4` | the space's current profile, re-uploaded unchanged |
 | 5 | `daoURI` | `No update` | no change |
 | 6 | `proposalValidationStrategy` | address `0x358e4Ba219CC1e1c7084A14c3a504772acfc40b1` and the params below | the new rules |
-| 7 | `proposalValidationStrategyMetadataURI` | `ipfs://bafkreieax2s7ugvinc3tb3t7rd2ra5bvs2b7fy7u3zyncemeysobfhwwpq` | the strategy details, with the new whitelist |
+| 7 | `proposalValidationStrategyMetadataURI` | `ipfs://bafkreihpqghvsxpiklaaqxdcdh7yb4sbnxpiyegg4xv6phhxpdwkp27g6e` | the strategy details, with the new 8-member whitelist |
 | 8 | `authenticatorsToAdd` | `[]` (empty) | no change |
 | 9 | `authenticatorsToRemove` | `[]` (empty) | no change |
 | 10 | `votingStrategiesToAdd` | `[]` (empty) | no change |
@@ -184,7 +184,7 @@ setting as it is".
 Fields 4 and 7 are links to files that snapshot.box uploads when you click **Save**. It
 builds the same files every time, so with the steps above both links are exactly the
 links in the table. Field 4 is the link the space uses today. Field 7 is new, because
-the whitelist file inside it now has the new member. A different link means a different
+the whitelist file inside it now has the new members. A different link means a different
 file, for example a changed space profile or a different whitelist.
 
 The params of field 6, split into lines of 64 characters, must be exactly:
@@ -204,7 +204,7 @@ e485e2f1bab389c08721b291f6b59780fec83fd7000000000000000000000000   its token: SH
 00000000000000000000000034f0afff5a739bbf3e285615f50e40ddaaf2a829   strategy 2: Whitelist
 0000000000000000000000000000000000000000000000000000000000000040
 0000000000000000000000000000000000000000000000000000000000000020
-bf0e400546f57e9f9925c364d2b45eb0e7690363139ed120f099d7b13b1ba596   its list: the 9 members at 50M
+53526d770f0f94df0f66e211c425e22edad6aa5b623e44fa6ddfedb59b5b9234   its list: the 8 members at 50M
 ```
 
 The Safe shows the params as one long string starting with `0x`. Remove the `0x` and
@@ -231,7 +231,7 @@ and 7 change, and this guide must be updated first.
 
 Open the space settings again. **Proposal** must show **Voting power with cooldown
 (50000000000000000000000000, max. 1, 1d cooldown)**, **ERC-20 Votes (EIP-5805)** and
-**Whitelist (9 addresses)**. Ask one whitelisted member to create a proposal, to confirm
+**Whitelist (8 addresses)**. Ask one whitelisted member to create a proposal, to confirm
 that proposing still works. If possible, ask the new member's Safe
 (`0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0`) to do it, which also confirms that the
-replacement worked.
+whitelist change worked.

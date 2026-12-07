@@ -123,21 +123,19 @@ library Cfg {
         ];
     }
 
-    /// @notice The whitelist the rate-limit change installs. Same as whitelistedProposers()
-    ///         (the live members) except member 6, which moves from
-    ///         0x057928bc52bD08e4D7cE24bF47E01cE99E074048 to a Safe at 0x2222…cDA0.
-    function newWhitelistedProposers() internal pure returns (address[9] memory) {
-        return [
-            0xffFA76e332cA7afaae3931cb5d513B7fd681C4CF,
-            0xe52C39327FF7576bAEc3DBFeF0787bd62dB6d726,
-            0xDffDb9BeeA2aB3151BcBcf37a01EE8726F22ed94,
-            0x61C2dAE896f93e5f0f10425914CE7868eE8A0e44,
-            0x06c2c4dB3776D500636DE63e4F109386dCBa6Ae2,
-            0x1F3D3A7A9c548bE39539b39D7400302753E20591,
-            0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0,
-            0x302a65C78da31B9ec333c62B90d35D2e70fb3f4E,
-            0x0f853a4c50763e0553Ac44E2546C0178B417c0Ba
-        ];
+    /// @notice The eight-member whitelist the rate-limit change installs. Compared with
+    ///         whitelistedProposers() (the live members), 0x0579…4048 (member 6) is replaced
+    ///         by a Safe at 0x2222…cDA0, and 0xDffD…ed94 (member 2) is removed.
+    function newWhitelistedProposers() internal pure returns (address[] memory a) {
+        a = new address[](8);
+        a[0] = 0xffFA76e332cA7afaae3931cb5d513B7fd681C4CF;
+        a[1] = 0xe52C39327FF7576bAEc3DBFeF0787bd62dB6d726;
+        a[2] = 0x61C2dAE896f93e5f0f10425914CE7868eE8A0e44;
+        a[3] = 0x06c2c4dB3776D500636DE63e4F109386dCBa6Ae2;
+        a[4] = 0x1F3D3A7A9c548bE39539b39D7400302753E20591;
+        a[5] = 0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0;
+        a[6] = 0x302a65C78da31B9ec333c62B90d35D2e70fb3f4E;
+        a[7] = 0x0f853a4c50763e0553Ac44E2546C0178B417c0Ba;
     }
 
     // ---------------------------------------------------------------------

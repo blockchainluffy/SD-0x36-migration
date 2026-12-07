@@ -90,7 +90,7 @@ contract ProposalRules is ProposalRulesBase {
         check(
             "whitelist root = nine members at 50M",
             abi.decode(allowed[1].params, (bytes32)),
-            _rootAt(Cfg.whitelistedProposers(), Cfg.NEW_WHITELIST_VP)
+            _rootAt(_liveMembers(), Cfg.NEW_WHITELIST_VP)
         );
 
         _section("the rate-limited validation contract (sx-evm deployment)");
@@ -105,11 +105,11 @@ contract ProposalRules is ProposalRulesBase {
         checkTrue(
             "50M SHU holder can propose again at once (no limit today)", _tryPropose(holder50, _viaShu(), "today: x")
         );
-        IndexedStrategy[] memory member7 =
-            _viaWhitelistAt(Cfg.whitelistedProposers(), 7, Cfg.NEW_WHITELIST_VP, _member(7));
-        checkTrue("member 7 with the 50M proof can propose", _tryPropose(_member(7), member7, "today"));
-        checkTrue("member 7 can propose again at once (no limit today)", _tryPropose(_member(7), member7, "x"));
-        checkRejected("member 7 with the old 10M proof is rejected", _member(7), _viaOldWhitelist(7), INVALID_PROOF);
+        IndexedStrategy[] memory member7 = _viaWhitelistAt(_liveMembers(), 7, Cfg.NEW_WHITELIST_VP, _liveMembers()[7]);
+        address live7 = _liveMembers()[7];
+        checkTrue("member 7 with the 50M proof can propose", _tryPropose(live7, member7, "today"));
+        checkTrue("member 7 can propose again at once (no limit today)", _tryPropose(live7, member7, "x"));
+        checkRejected("member 7 with the old 10M proof is rejected", live7, _viaOldWhitelist(7), INVALID_PROOF);
     }
 
     // =====================================================================
@@ -185,7 +185,7 @@ contract ProposalRules is ProposalRulesBase {
         check("allowed[0] still OZ Votes", allowed[0].addr, Cfg.OZ_VOTES_VOTING_STRATEGY);
         check("allowed[1] still the Merkle whitelist", allowed[1].addr, Cfg.MERKLE_WHITELIST_VOTING_STRATEGY);
         check(
-            "whitelist root = nine new members at the new power",
+            "whitelist root = the eight new members at the new power",
             abi.decode(allowed[1].params, (bytes32)),
             _rootAt(Cfg.newWhitelistedProposers(), R.whitelistVp)
         );
@@ -238,24 +238,34 @@ contract ProposalRules is ProposalRulesBase {
     // =====================================================================
 
     function _whitelist() internal {
-        _banner("D  |  WHITELIST  |  nine members keep their proposer role at 50M");
+        _banner("D  |  WHITELIST  |  the eight new members can propose at 50M");
 
         _section("the old 10M proof still does not work (its leaf is not in the 50M tree)");
         checkRejected("member 0 with the 10M proof is rejected", _member(0), _viaOldWhitelist(0), INVALID_PROOF);
 
         _section("every member can propose with the 50M proof");
-        for (uint256 i; i < 9; i++) {
+        uint256 count = Cfg.newWhitelistedProposers().length;
+        check("the new whitelist has eight members", count, 8);
+        for (uint256 i; i < count; i++) {
             address m = _member(i);
             checkTrue(
                 string.concat("member ", vm.toString(i), " ", vm.toString(m)), _tryPropose(m, _viaNewWhitelist(i), "wl")
             );
         }
 
-        _section("member 6 was replaced");
-        address[9] memory oldMembers = Cfg.whitelistedProposers();
-        check("member 6 is the new address", _member(6), 0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0);
+        _section("one member replaced, one removed");
+        address[] memory oldMembers = _liveMembers();
+        check("the Safe replaces live member 6", _member(5), 0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0);
+        check("removed: live member 2", oldMembers[2], 0xDffDb9BeeA2aB3151BcBcf37a01EE8726F22ed94);
         checkRejected(
-            "the old member 6 is rejected",
+            "live member 2 is rejected",
+            oldMembers[2],
+            _viaWhitelistAt(oldMembers, 2, R.whitelistVp, oldMembers[2]),
+            INVALID_PROOF
+        );
+        check("replaced: live member 6", oldMembers[6], 0x057928bc52bD08e4D7cE24bF47E01cE99E074048);
+        checkRejected(
+            "live member 6 is rejected",
             oldMembers[6],
             _viaWhitelistAt(oldMembers, 6, R.whitelistVp, oldMembers[6]),
             INVALID_PROOF
@@ -336,7 +346,7 @@ contract ProposalRules is ProposalRulesBase {
         check("payee received 1 SHU", shu.balanceOf(Cfg.SIM_PAYEE) - payeeBefore, 1e18);
     }
 
-    /// @dev Members after the change. Member 7 is the same before it (baseline).
+    /// @dev Members after the change (eight). Indices differ from the live list.
     function _member(uint256 i) internal pure returns (address) {
         return Cfg.newWhitelistedProposers()[i];
     }

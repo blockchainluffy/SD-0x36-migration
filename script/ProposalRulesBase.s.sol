@@ -28,15 +28,15 @@ import {
 ///                                                         (cooldown, max, threshold, strategies)
 ///
 ///         The allowed strategies stay [delegated SHU, Merkle whitelist] at 50M each.
-///         Change 3 also replaces whitelist member 6 (Cfg.newWhitelistedProposers), so
-///         the whitelist's Merkle root changes too.
+///         Change 3 also replaces one whitelist member and removes another
+///         (Cfg.newWhitelistedProposers, eight members), so the Merkle root changes too.
 ///
 ///         Changes 1 and 2 are already live on mainnet (checked 18 November 2026, on the
 ///         plain PropositionPower contract). Applying the settings now only adds change 3.
 ///
 ///         RATE_LIMIT=0 builds the threshold-only variant instead: the same 50M settings
 ///         on the plain PropositionPower contract and no 24h limit. Today that variant
-///         only replaces whitelist member 6.
+///         only changes the whitelist members.
 /// @dev    Env overrides: NEW_PROPOSAL_THRESHOLD, NEW_WHITELIST_VP, PROPOSAL_COOLDOWN,
 ///         MAX_PROPOSALS_PER_COOLDOWN, RATE_LIMIT, PV_METADATA_URI.
 abstract contract ProposalRulesBase is SimBase {
@@ -81,15 +81,24 @@ abstract contract ProposalRulesBase is SimBase {
     // The new settings
     // =====================================================================
 
-    /// @notice The nine whitelist members `a` at deemed power `vp`, as Merkle leaves.
-    function _leavesAt(address[9] memory a, uint96 vp) internal pure returns (bytes32[] memory leaves) {
+    /// @notice The live nine whitelist members, as a dynamic array.
+    function _liveMembers() internal pure returns (address[] memory out) {
+        address[9] memory a = Cfg.whitelistedProposers();
+        out = new address[](a.length);
+        for (uint256 i; i < a.length; i++) {
+            out[i] = a[i];
+        }
+    }
+
+    /// @notice The whitelist members `a` at deemed power `vp`, as Merkle leaves.
+    function _leavesAt(address[] memory a, uint96 vp) internal pure returns (bytes32[] memory leaves) {
         leaves = new bytes32[](a.length);
         for (uint256 i; i < a.length; i++) {
             leaves[i] = Merkle.whitelistLeaf(a[i], vp);
         }
     }
 
-    function _rootAt(address[9] memory a, uint96 vp) internal pure returns (bytes32) {
+    function _rootAt(address[] memory a, uint96 vp) internal pure returns (bytes32) {
         return Merkle.root(_leavesAt(a, vp));
     }
 
@@ -162,7 +171,7 @@ abstract contract ProposalRulesBase is SimBase {
     /// @notice userParams for member `memberIndex` of the tree of `members`, proving
     ///         deemed power `vp`.
     /// @dev    Merkle strategy encoding: abi.encode(bytes32[] proof, Member member).
-    function _viaWhitelistAt(address[9] memory members, uint256 memberIndex, uint96 vp, address claimedAddr)
+    function _viaWhitelistAt(address[] memory members, uint256 memberIndex, uint96 vp, address claimedAddr)
         internal
         pure
         returns (IndexedStrategy[] memory out)
@@ -175,12 +184,12 @@ abstract contract ProposalRulesBase is SimBase {
     }
 
     function _viaNewWhitelist(uint256 memberIndex) internal view returns (IndexedStrategy[] memory) {
-        address[9] memory a = Cfg.newWhitelistedProposers();
+        address[] memory a = Cfg.newWhitelistedProposers();
         return _viaWhitelistAt(a, memberIndex, R.whitelistVp, a[memberIndex]);
     }
 
     function _viaOldWhitelist(uint256 memberIndex) internal pure returns (IndexedStrategy[] memory) {
-        address[9] memory a = Cfg.whitelistedProposers();
+        address[] memory a = _liveMembers();
         return _viaWhitelistAt(a, memberIndex, Cfg.WHITELIST_VP, a[memberIndex]);
     }
 

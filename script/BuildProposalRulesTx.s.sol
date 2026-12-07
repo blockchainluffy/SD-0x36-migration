@@ -145,7 +145,7 @@ contract BuildProposalRulesTx is ProposalRulesBase {
 
     /// @dev Same shape as the live whitelist tree snapshot.box pinned at space creation.
     function _treeJson() internal view returns (string memory out) {
-        address[9] memory a = Cfg.newWhitelistedProposers();
+        address[] memory a = Cfg.newWhitelistedProposers();
         out = '{"tree":[';
         for (uint256 i; i < a.length; i++) {
             out = string.concat(

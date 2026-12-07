@@ -25,7 +25,7 @@ rise from 10M to 50M. Without that change all nine would have lost their propose
 | Rule | Status |
 |---|---|
 | 50M threshold and 50M whitelist | **Live on mainnet.** The space still uses the plain `PropositionPower` contract, with threshold `50000000000000000000000000` and whitelist root `0x4a4e…6869` (nine addresses at 50M). Checked on chain and on `api.snapshot.box`. |
-| 1 proposal per address every 24 hours, and whitelist member 6 replaced | **Not applied yet.** snapshot.box now supports the rate-limited contract, and the testnet rehearsal passed on 18 November 2026 (see "Testing on testnet.snapshot.box"). Next step: the Security Council applies it on mainnet. |
+| 1 proposal per address every 24 hours, and the whitelist cut to 8 members | **Not applied yet.** snapshot.box now supports the rate-limited contract, and the testnet rehearsal passed on 18 November 2026 (see "Testing on testnet.snapshot.box"). Next step: the Security Council applies it on mainnet. |
 
 ### The chosen limits
 
@@ -33,9 +33,10 @@ The limit is **1 proposal per address per 86,400 seconds (24 hours)**. These val
 from the original request ("one proposal per address every 24 hours") and are the
 defaults in `src/Config.sol` (`PROPOSAL_COOLDOWN = 24 hours`,
 `MAX_PROPOSALS_PER_COOLDOWN = 1`). The threshold (50M) stays as it is now. The whitelist
-stays at nine addresses at 50M, but the same transaction replaces member 6:
-`0x057928bc52bD08e4D7cE24bF47E01cE99E074048` leaves and the Safe
-`0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0` joins (`Cfg.newWhitelistedProposers()`).
+stays at 50M per address, but the same transaction changes it from 9 to 8 members
+(`Cfg.newWhitelistedProposers()`): `0x057928bc52bD08e4D7cE24bF47E01cE99E074048` is
+replaced by the Safe `0x2222222fe632649BD1Ea279540Ba14528Bb5cDA0`, and
+`0xDffDb9BeeA2aB3151BcBcf37a01EE8726F22ed94` is removed.
 
 This document records no formal DAO vote on these values. If the DAO wants to approve them
 first, it can hold a signal vote before the Security Council signs (see "Who makes the
@@ -128,7 +129,7 @@ first step is done. The second step is still to do.
 | Validation contract | `PropositionPower` `0x6D9d…f311` | `PropositionPower` `0x6D9d…f311` | `PropositionPowerAndActiveProposalsLimiter` `0x358e…40b1` |
 | Threshold | 10,000,000 SHU | 50,000,000 SHU | 50,000,000 SHU |
 | Source 0 | delegated SHU | delegated SHU | delegated SHU |
-| Source 1 | whitelist root `0x3be9…cf01`, 9 addresses at 10M | whitelist root `0x4a4e…6869`, same 9 addresses at 50M | whitelist root `0xbf0e…a596`, member 6 replaced, 9 addresses at 50M |
+| Source 1 | whitelist root `0x3be9…cf01`, 9 addresses at 10M | whitelist root `0x4a4e…6869`, same 9 addresses at 50M | whitelist root `0x5352…9234`, 8 addresses at 50M (one replaced, one removed) |
 | Rate limit | none | none | 1 proposal per 86,400 seconds per address |
 
 The new contract does two checks, and both must pass:
@@ -210,7 +211,7 @@ result, and then writes these files to `./sim`:
 | `proposalRules.safe-batch.json` | Safe Transaction Builder batch for the Security Council Safe |
 | `proposalRules.tx.json` | to, value, operation and data |
 | `proposalRules.calldata.txt` | the raw calldata |
-| `proposalRules.whitelist-tree.json` | the new whitelist, nine addresses at 50M |
+| `proposalRules.whitelist-tree.json` | the new whitelist, eight addresses at 50M |
 | `proposalRules.whitelist-metadata.json` | template that points at the tree |
 | `proposalRules.validation-metadata.json` | template that points at the whitelist metadata |
 
@@ -245,16 +246,16 @@ settings.
 `./sim.sh proposal-rules` forks mainnet, applies the transaction to the **real** space as
 the Security Council, and tests every rule. Each "rejected" check also confirms the exact
 error, so a rejection always comes from the rule being tested. On 18 November 2026
-(block 26439997) all 66 checks passed. After member 6 was added to the change, on
-7 December 2026 (block 26577451) all 68 checks pass. The 50M-only version
-(`RATE_LIMIT=0`) passes all 57 of its checks. That version only replaces member 6.
+(block 26439997) all 66 checks passed. After the whitelist change was added, on
+7 December 2026 (block 26577586) all 71 checks pass. The 50M-only version
+(`RATE_LIMIT=0`) passes all 60 of its checks. That version only changes the whitelist.
 
 | Section | What is proven |
 |---|---|
 | A. Baseline | The live space is at 50M with the 50M whitelist and no limit. A 50M holder and a whitelisted member can each propose twice in a row. The old 10M whitelist proof is rejected. The new contract has code and is not a proxy. |
 | B. Apply | A non-controller cannot apply the change. The controller can. The stored settings are exactly the new ones. Voting delay, voting durations, voting strategy, authenticators, controller and `daoURI` are unchanged. No proposal is created and the DAO Safe is not touched. |
 | C. Threshold | A holder with 10M is rejected. A holder with 50M minus 1 wei is rejected. After a top-up to exactly 50M, the same holder is accepted. |
-| D. Whitelist | All nine members of the new list, including the new member 6 (a Safe), can propose with the 50M proof. The removed member 6 is rejected (`InvalidProof`). The old 10M proof is rejected (`InvalidProof`). Another address cannot use a member's entry (`InvalidProof`) or a member's real proof (`InvalidMember`). |
+| D. Whitelist | The new list has eight members, and all of them, including the Safe that replaces `0x0579…4048`, can propose with the 50M proof. The replaced address and the removed one are both rejected (`InvalidProof`). The old 10M proof is rejected (`InvalidProof`). Another address cannot use a member's entry (`InvalidProof`) or a member's real proof (`InvalidMember`). |
 | E. Rate limit | A second proposal straight away, after 12 hours, and after 24 hours minus 1 second is rejected. At exactly 24 hours it is accepted, and the next attempt is rejected again. Member 1 is not blocked by member 0. A 50M SHU holder is limited too. A proposal vetoed by the Security Council still counts. |
 | F. End to end | A proposal created under the new rules passes the vote and executes, moving 1 SHU out of the treasury. |
 
@@ -503,8 +504,8 @@ was reset after the cooldown.
    [`SECURITY_COUNCIL_RATE_LIMIT.md`](SECURITY_COUNCIL_RATE_LIMIT.md). Every signer
    checks all 12 fields of `updateSettings`, not only the changed ones. The transaction
    the website builds is fully predictable: its keccak256 must be
-   `0x95945dec0e67df33c34e7fe3d4403d3fa1451d1890dd46d2f7a5ff4c1fc16153`. Replayed with
-   `SETTINGS_CALLDATA`, that exact transaction passes all 68 simulation checks
+   `0x6ded623b81509013922aa45fb319e8af723538b92cd31d047884265008d6ca54`. Replayed with
+   `SETTINGS_CALLDATA`, that exact transaction passes all 71 simulation checks
    (7 December 2026).
 
 ## After it executes
@@ -514,13 +515,13 @@ cast call 0x594EB60b35C4E91A06a5df988e0504f7463cB769 \
   "proposalValidationStrategy()(address,bytes)"
 # expect 0x358e4Ba219CC1e1c7084A14c3a504772acfc40b1 and params with cooldown 0x15180
 # (86400), max 1, threshold 0x295be96e64066972000000 (50M), the SHU token and
-# whitelist root 0xbf0e…a596
+# whitelist root 0x5352…9234
 ```
 
 Then check that:
 
 - The snapshot.box settings page shows "Voting power with cooldown", the SHU strategy and
-  "Whitelist (9 addresses)".
+  "Whitelist (8 addresses)".
 - `api.snapshot.box` lists both strategies for the space, not an empty list:
 
   ```bash
